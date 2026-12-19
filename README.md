@@ -1,154 +1,178 @@
-# Enrollment Management System
+# Course Enrollment Management System
 
-[![Java](https://img.shields.io/badge/Java-17-orange)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)](https://spring.io/projects/spring-boot)
-[![Gradle](https://img.shields.io/badge/Gradle-7.x-02303A)](https://gradle.org/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+A full-stack, role-based web application for managing university course enrollments, class schedules, classrooms, and user accounts. Built with **Java 21**, **Spring Boot 4**, **Spring Security**, **MySQL 8**, **Thymeleaf**, **Tailwind CSS**, and **Docker**.
 
-A comprehensive web-based enrollment management system built with Spring Boot, designed to streamline student enrollment processes for educational institutions. This application provides separate dashboards for administrators and students, enabling efficient management of users, courses, classrooms, schedules, and enrollments.
+> Built as a Year 4 Software Engineering course project at the Institute of Technology of Cambodia (ITC).
 
-## 🚀 Features
+---
 
-### Admin Dashboard
-- **User Management**: Create, view, and manage student and admin accounts
-- **Course Management**: Add and organize courses offered by the institution
-- **Classroom Management**: Manage classroom resources and assignments
-- **Schedule Management**: Create and maintain class schedules
-- **Enrollment Oversight**: Monitor and manage student enrollments across courses
+## Highlights for Reviewers
 
-### Student Dashboard
-- **Profile Management**: View and update personal information
-- **Course Enrollment**: Browse available courses and enroll in classes
-- **Schedule Viewing**: Access personal class schedules
-- **Enrollment History**: Track past and current enrollments
+- **Role-Based Access Control (RBAC):** Separate workflows and route protection for `ADMIN` (`/admin/**`) and `STUDENT` (`/student/**`), powered by Spring Security with **BCrypt** password hashing and form-based sessions.
+- **Containerized & Hardened:** Multi-stage **Dockerfile** (`eclipse-temurin:21-jdk` → `21-jre`) running as a **non-root user** (`appuser`), orchestrated with **Docker Compose** and a MySQL healthcheck.
+- **Clean Configuration:** All database and third-party API credentials are externalized via `.env` (with a committed `.env.example` template) — zero hardcoded secrets in `application.properties`.
+- **Cloud Media Uploads:** Profile photos and course images are uploaded to **Cloudinary** with only secure HTTPS URLs stored in MySQL.
+- **Layered Architecture:** Clear separation across `controllers`, `services`, `repositories`, `dto`, `Entities`, `enums`, `config`, and `security`.
 
-### Security & Authentication
-- Role-based access control (Admin/Student)
-- Secure login system
-- Password encryption and session management
+---
 
-## 🛠️ Technologies Used
+## Key Features
 
-- **Backend**: Java 17, Spring Boot 3.x
-- **Build Tool**: Gradle
-- **Database**: JPA/Hibernate (configurable via application.properties)
-- **Frontend**: Thymeleaf templates, Tailwind CSS, PostCSS
-- **Security**: Spring Security
-- **Testing**: JUnit, Spring Boot Test
+### Admin Portal (`/admin/**`)
+- **Dashboard:** Overview of platform statistics (total users, students, lecturers, new signups this week).
+- **User Management:** Create, list, and manage user accounts and statuses.
+- **Course Management:** Create, edit, and organize courses with lecturer assignment and course images.
+- **Classroom Management:** Manage rooms and capacities.
+- **Schedule Management:** Build and maintain class timetables per course, classroom, semester, and academic year.
+- **Enrollment Oversight:** Monitor and manage student enrollments.
 
-## 📋 Prerequisites
+### Student Portal (`/student/**`)
+- **Course Catalog & Enrollment:** Browse courses, view details, and enroll/manage enrollments.
+- **Classrooms & Schedule:** View assigned classrooms and personal weekly timetable.
+- **Profile Management:** View/edit profile info and upload a profile picture (stored on Cloudinary).
 
-- Java 17 or higher
-- Gradle 7.x or higher
-- Node.js and npm (for frontend assets)
-- A relational database (e.g., MySQL, PostgreSQL, H2 for development)
+### Authentication (`/login`, `/register`)
+- User registration (creates an `ACTIVE` `STUDENT` account).
+- Username/password login with BCrypt verification and automatic role-based redirect after sign-in.
 
-## 🔧 Installation
+---
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/enroll-management.git
-   cd enroll-management
-   ```
+## Tech Stack
 
-2. **Install frontend dependencies**:
-   ```bash
-   cd src/main/resources/static
-   npm install
-   ```
+| Layer | Technologies |
+|---|---|
+| **Backend** | Java 21, Spring Boot 4.0, Spring MVC, Spring Data JPA (Hibernate), Spring Security, Bean Validation |
+| **Database** | MySQL 8.0 |
+| **Frontend** | Thymeleaf, Tailwind CSS 3, PostCSS |
+| **Integrations** | Cloudinary (image storage), ModelMapper, Lombok |
+| **DevOps / Build** | Docker, Docker Compose, Gradle 9.2 (wrapper included) |
+| **Testing** | JUnit 5, Spring Boot Test, Spring Security Test |
 
-3. **Configure the database**:
-   - Update `src/main/resources/application.properties` with your database settings:
-     ```properties
-     spring.datasource.url=jdbc:mysql://localhost:3306/enrollment_db
-     spring.datasource.username=your_username
-     spring.datasource.password=your_password
-     spring.jpa.hibernate.ddl-auto=update
-     ```
+---
 
-4. **Build the application**:
-   ```bash
-   ./gradlew build
-   ```
-
-5. **Run the application**:
-   ```bash
-   ./gradlew bootRun
-   ```
-
-The application will be available at `http://localhost:8080`.
-
-## 📖 Usage
-
-### Accessing the Application
-- Navigate to `http://localhost:8080` in your web browser
-- Use the login page to authenticate
-
-### Default Credentials (for development)
-- **Admin**: username: `admin`, password: `admin123`
-- **Student**: username: `student`, password: `student123`
-
-### Admin Operations
-1. Log in with admin credentials
-2. Access the admin dashboard from the sidebar
-3. Manage users, courses, classrooms, schedules, and enrollments
-
-### Student Operations
-1. Log in with student credentials
-2. View and update profile information
-3. Browse and enroll in available courses
-4. Check personal schedules and enrollment history
-
-## 🏗️ Project Structure
+## Architecture Overview
 
 ```
-enroll-management/
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── enroll_management/
-│   │   │       ├── config/          # Configuration classes
-│   │   │       ├── controllers/     # REST controllers
-│   │   │       │   ├── admin/       # Admin-specific endpoints
-│   │   │       │   ├── auth/        # Authentication endpoints
-│   │   │       │   ├── common/      # Shared endpoints
-│   │   │       │   └── student/     # Student-specific endpoints
-│   │   │       ├── dto/             # Data Transfer Objects
-│   │   │       ├── entities/        # JPA entities
-│   │   │       ├── enums/           # Enumeration classes
-│   │   │       ├── exception/       # Custom exceptions
-│   │   │       ├── repositories/    # Data access layer
-│   │   │       ├── security/        # Security configuration
-│   │   │       └── services/        # Business logic layer
-│   │   └── resources/
-│   │       ├── application.properties  # Application configuration
-│   │       ├── static/              # Static web assets
-│   │       │   ├── css/             # Stylesheets
-│   │       │   ├── images/          # Image assets
-│   │       │   └── src/             # Source files for CSS/JS
-│   │       └── templates/           # Thymeleaf templates
-│   │           ├── admin/            # Admin pages
-│   │           ├── auth/             # Authentication pages
-│   │           ├── layout/           # Layout components
-│   │           └── student/          # Student pages
-│   └── test/                        # Test classes
-├── build.gradle                     # Gradle build configuration
-├── settings.gradle                  # Gradle settings
-└── README.md                        # This file
+Browser ──► Spring Boot App (Docker :8081 → :8080)
+               ├── SecurityConfig (RBAC + BCrypt)
+               ├── Controllers (auth / admin / student / common)
+               ├── Services    (business logic + Cloudinary uploads)
+               ├── Repositories (Spring Data JPA)
+               └── Thymeleaf Views + Tailwind CSS
+                      │
+                      ├──► MySQL 8.0 (Docker :3307 → :3306, persistent volume)
+                      └──► Cloudinary API (image uploads)
 ```
 
-## 🧪 Testing
+### Data Model
+`Role` ──< `User` (as Student or Lecturer)  
+`User` (Lecturer) ──< `Course` ──< `Enrollment` >── `User` (Student)  
+`Course` ──< `Schedule` >── `Classroom`
 
-Run the test suite using Gradle:
+### Project Structure
+```text
+├── Dockerfile                 # Multi-stage build (JDK 21 → non-root JRE 21)
+├── docker-compose.yml         # App + MySQL 8.0 with healthcheck & named volume
+├── .env.example               # Template for required environment variables
+├── build.gradle               # Spring Boot 4.0 & dependency configuration
+├── Report/                    # Project reports & presentation slides
+└── src/main/
+    ├── java/enroll_management/enroll_management/
+    │   ├── config/            # Cloudinary, ModelMapper, global exception handler
+    │   ├── controllers/       # admin/, auth/, common/, student/
+    │   ├── dto/               # Request/response DTOs
+    │   ├── Entities/          # JPA entities (User, Role, Course, Classroom, Schedule, Enrollment)
+    │   ├── enums/             # Domain enums (RoleName, UserStatus, CourseStatus, etc.)
+    │   ├── exception/         # Custom exceptions
+    │   ├── repositories/      # Spring Data JPA repositories
+    │   ├── security/          # SecurityConfig & UserDetailsServiceImpl
+    │   └── services/          # Business logic & Cloudinary upload service
+    └── resources/
+        ├── application.properties  # Env-driven configuration (no secrets)
+        ├── static/                 # Tailwind CSS config & compiled stylesheet
+        └── templates/              # Thymeleaf pages (admin/, auth/, layout/, student/)
+```
+
+---
+
+## Quick Start (Docker — Recommended)
+
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (with Docker Compose v2)
+- A [Cloudinary](https://cloudinary.com/) account (for image uploads)
+
+### 1. Clone the repository and configure `.env`
+```bash
+git clone <your-repo-url>
+cd Course-Enrollment
+cp .env.example .env
+```
+Edit `.env` with your own values (database credentials and Cloudinary API keys). Ports default to `APP_PORT=8081` and `MYSQL_HOST_PORT=3307` to avoid conflicts with local services.
+
+### 2. Build and start the containers
+```bash
+docker compose up -d --build
+```
+The app waits until MySQL passes its healthcheck, creates the database schema automatically, and starts at:
+- **App:** `http://localhost:8081`
+- **MySQL (from host):** `127.0.0.1:3307`
+
+### 3. Seed roles (first run only)
+Because there is no automatic data seeder yet, insert the required roles before registering:
+```bash
+set -a && source .env && set +a
+docker compose exec mysql mysql -u"$DB_USERNAME" -p"$DB_PASSWORD" "$DB_NAME" -e \
+  "INSERT IGNORE INTO roles (role_name, description) VALUES ('ADMIN','Administrator'),('STUDENT','Student'),('LECTURER','Lecturer');"
+```
+*(Or connect with `mysql -h 127.0.0.1 -P 3307 -u<DB_USERNAME> -p<DB_PASSWORD> <DB_NAME>` and run the `INSERT` statement.)*
+
+### 4. Create an Admin account
+1. Sign up normally at `http://localhost:8081/login` (e.g. username `admin`) — this creates a `STUDENT` account with a BCrypt-hashed password.
+2. Promote that account to `ADMIN`:
+   ```sql
+   UPDATE users
+   SET role_id = (SELECT role_id FROM roles WHERE role_name = 'ADMIN')
+   WHERE username = 'admin';
+   ```
+3. Log in at `http://localhost:8081/login`.
+
+---
+
+## Useful Docker Commands
 
 ```bash
-./gradlew test
+docker compose ps                  # Check container status & health
+docker compose logs -f app         # Stream application logs
+docker compose up -d --build       # Rebuild after code changes
+docker compose down                # Stop containers (keeps MySQL data)
+docker compose down -v             # Stop containers and wipe MySQL volume
 ```
 
-## 🤝 Contributing
+### Local Development (Optional — without Dockerized app)
+```bash
+# Start only MySQL in Docker, run Spring Boot locally for faster restarts
+docker compose up -d mysql
+chmod +x gradlew
+set -a && source .env && set +a
+SPRING_DATASOURCE_URL="jdbc:mysql://localhost:${MYSQL_HOST_PORT:-3307}/${DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" \
+SPRING_DATASOURCE_USERNAME="$DB_USERNAME" \
+SPRING_DATASOURCE_PASSWORD="$DB_PASSWORD" \
+SERVER_PORT=8082 ./gradlew bootRun
+```
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+If you modify Tailwind CSS classes, rebuild the stylesheet from `src/main/resources/static/`:
+```bash
+cd src/main/resources/static
+npm install
+npm run build:css
+```
+
+---
+
+## Planned Improvements
+
+Known areas identified for production hardening:
+- **Database migrations:** Replace `ddl-auto=update` with **Flyway** versioned SQL migrations (auto-creating tables and seeding default roles).
+- **Security hardening:** Re-enable **CSRF protection** for Thymeleaf forms, enforce `UNIQUE` on `username` instead of `password_hash`, and validate uploaded image MIME types/sizes.
+- **Spring profiles:** Split `application-dev.properties` and `application-prod.properties`, and add Spring Boot Actuator healthchecks.
+- **Testing & CI:** Expand unit/integration test coverage for auth and enrollment workflows and add a GitHub Actions workflow running `./gradlew test`.
