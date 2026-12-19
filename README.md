@@ -4,17 +4,6 @@ A full-stack, role-based web application for managing university course enrollme
 
 > Built as a Year 4 Software Engineering course project at the Institute of Technology of Cambodia (ITC).
 
----
-
-## Highlights for Reviewers
-
-- **Role-Based Access Control (RBAC):** Separate workflows and route protection for `ADMIN` (`/admin/**`) and `STUDENT` (`/student/**`), powered by Spring Security with **BCrypt** password hashing and form-based sessions.
-- **Containerized & Hardened:** Multi-stage **Dockerfile** (`eclipse-temurin:21-jdk` → `21-jre`) running as a **non-root user** (`appuser`), orchestrated with **Docker Compose** and a MySQL healthcheck.
-- **Clean Configuration:** All database and third-party API credentials are externalized via `.env` (with a committed `.env.example` template) — zero hardcoded secrets in `application.properties`.
-- **Cloud Media Uploads:** Profile photos and course images are uploaded to **Cloudinary** with only secure HTTPS URLs stored in MySQL.
-- **Layered Architecture:** Clear separation across `controllers`, `services`, `repositories`, `dto`, `Entities`, `enums`, `config`, and `security`.
-
----
 
 ## Key Features
 
