@@ -11,6 +11,17 @@
 <!-- ===== HEADER ===== -->
 <div th:replace="~{layout/header :: header}"></div>
 
+<div th:if="${successMessage}" class="max-w-7xl mx-auto px-6 mt-4">
+  <div class="bg-green-100 border border-green-200 text-green-800 p-3 rounded-lg">
+    <span th:text="${successMessage}">Successfully enrolled in course</span>
+  </div>
+</div>
+<div th:if="${errorMessage}" class="max-w-7xl mx-auto px-6 mt-4">
+  <div class="bg-red-100 border border-red-200 text-red-800 p-3 rounded-lg">
+    <span th:text="${errorMessage}">Enrollment failed</span>
+  </div>
+</div>
+
 <div th:if="${param.success}" class="max-w-7xl mx-auto px-6 mb-4">
   <div class="bg-green-100 text-green-800 p-3 rounded-lg">
     ✅ <span th:text="${param.success[0]}">Successfully enrolled!</span>

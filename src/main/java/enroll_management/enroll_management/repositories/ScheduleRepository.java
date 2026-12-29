@@ -3,7 +3,6 @@ package enroll_management.enroll_management.repositories;
 import enroll_management.enroll_management.Entities.Classroom;
 import enroll_management.enroll_management.Entities.Schedule;
 import enroll_management.enroll_management.enums.DayOfWeek;
-import enroll_management.enroll_management.enums.ScheduleStatus;
 
 import java.util.List;
 import java.time.LocalDateTime;
@@ -12,6 +11,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     List<Schedule> findByCourseIdIn(List<Long> courseIds);
+
+    // Find schedules for a course excluding a specific status (e.g. CANCELLED)
+    List<Schedule> findByCourseIdAndStatusNot(Long courseId, String status);
+
+    // Find schedules for multiple courses excluding a specific status (e.g. CANCELLED)
+    List<Schedule> findByCourseIdInAndStatusNot(List<Long> courseIds, String status);
 
     // Find schedules excluding cancelled ones
     List<Schedule> findByStatusNot(String status);  

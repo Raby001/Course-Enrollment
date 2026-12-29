@@ -2,14 +2,18 @@ package enroll_management.enroll_management.services.admin;
 
 import enroll_management.enroll_management.Entities.Course;
 import enroll_management.enroll_management.Entities.Enrollment;
+import enroll_management.enroll_management.Entities.Schedule;
 import enroll_management.enroll_management.Entities.User;
 import enroll_management.enroll_management.dto.admin.EnrollmentCreateDto;
 import enroll_management.enroll_management.dto.admin.EnrollmentDto;
 import enroll_management.enroll_management.enums.EnrollmentStatus;
+import enroll_management.enroll_management.enums.ScheduleStatus;
 import enroll_management.enroll_management.exception.ResourceNotFoundException;
 import enroll_management.enroll_management.repositories.CourseRepository;
 import enroll_management.enroll_management.repositories.EnrollmentRepository;
+import enroll_management.enroll_management.repositories.ScheduleRepository;
 import enroll_management.enroll_management.repositories.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -30,6 +34,9 @@ public class EnrollmentService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ScheduleRepository scheduleRepository;
 
 
 
@@ -74,6 +81,7 @@ public class EnrollmentService {
     // =========================
     // CREATE ENROLLMENT
     // =========================
+    @Transactional
     public EnrollmentDto createEnrollment(EnrollmentCreateDto dto,
                                         Authentication authentication) {
 
@@ -118,6 +126,11 @@ public class EnrollmentService {
         }
 
         // =========================
+        // BUSINESS RULE 3: SCHEDULE CONFLICT
+        // =========================
+        validateStudentScheduleConflict(student, course);
+
+        // =========================
         // CREATE ENROLLMENT
         // =========================
         Enrollment enrollment = new Enrollment();
@@ -128,7 +141,6 @@ public class EnrollmentService {
 
         Enrollment savedEnrollment = enrollmentRepository.save(enrollment);
 
-        // ✅ ALWAYS RETURN
         return convertToDto(savedEnrollment);
     }
 
@@ -158,6 +170,71 @@ public class EnrollmentService {
     // =========================
     // HELPER METHODS
     // =========================
+
+    private void validateStudentScheduleConflict(User student, Course newCourse) {
+        List<Schedule> newCourseSchedules = scheduleRepository
+                .findByCourseIdAndStatusNot(newCourse.getId(), ScheduleStatus.CANCELLED.name());
+
+        if (newCourseSchedules.isEmpty()) {
+            return;
+        }
+
+        List<Long> enrolledCourseIds = enrollmentRepository
+                .findByStudentIdAndStatus(student.getId(), EnrollmentStatus.ENROLLED)
+                .stream()
+                .filter(Enrollment::isActive)
+                .filter(enrollment -> enrollment.getCourse() != null && enrollment.getCourse().getId() != null)
+                .map(enrollment -> enrollment.getCourse().getId())
+                .distinct()
+                .collect(Collectors.toList());
+
+        if (enrolledCourseIds.isEmpty()) {
+            return;
+        }
+
+        List<Schedule> existingSchedules = scheduleRepository
+                .findByCourseIdInAndStatusNot(enrolledCourseIds, ScheduleStatus.CANCELLED.name());
+
+        for (Schedule existingSchedule : existingSchedules) {
+            if (existingSchedule.isCancelled()) {
+                continue;
+            }
+
+            for (Schedule newSchedule : newCourseSchedules) {
+                if (newSchedule.isCancelled()) {
+                    continue;
+                }
+
+                if (hasScheduleConflict(existingSchedule, newSchedule)) {
+                    throw new IllegalStateException(
+                            buildScheduleConflictMessage(existingSchedule, newSchedule));
+                }
+            }
+        }
+    }
+
+    private boolean hasScheduleConflict(Schedule existingSchedule, Schedule newSchedule) {
+        if (existingSchedule.getDayOfWeek() == null || newSchedule.getDayOfWeek() == null
+                || existingSchedule.getStartTime() == null || existingSchedule.getEndTime() == null
+                || newSchedule.getStartTime() == null || newSchedule.getEndTime() == null) {
+            return false;
+        }
+
+        return existingSchedule.getDayOfWeek().equals(newSchedule.getDayOfWeek())
+                && existingSchedule.overlapsWith(newSchedule.getStartTime(), newSchedule.getEndTime());
+    }
+
+    private String buildScheduleConflictMessage(Schedule existingSchedule, Schedule newSchedule) {
+        String existingCourseLabel = existingSchedule.getCourse() != null
+                && existingSchedule.getCourse().getCourseName() != null
+                ? "'" + existingSchedule.getCourse().getCourseName() + "'"
+                : "an enrolled course";
+
+        return "Schedule conflict: Student already has " + existingCourseLabel
+                + " scheduled on " + existingSchedule.getDayOfWeek()
+                + " (" + existingSchedule.getTimeSlot() + "), which overlaps with "
+                + newSchedule.getDayOfWeek() + " (" + newSchedule.getTimeSlot() + ").";
+    }
 
     private User getLoggedInUser(Authentication authentication) {
         return userRepository.findByUsername(authentication.getName())

@@ -51,10 +51,17 @@ public class AdminEnrollmentController {
     @PostMapping("/create")
     public String createEnrollment(
             @Valid @ModelAttribute("enrollment") EnrollmentCreateDto dto,
-            Authentication authentication) {
+            Authentication authentication,
+            Model model) {
 
-        enrollmentService.createEnrollment(dto, authentication);
-        return "redirect:/admin/enrollments";
+        try {
+            enrollmentService.createEnrollment(dto, authentication);
+            return "redirect:/admin/enrollments";
+        } catch (IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("activePage", "enrollment");
+            return "admin/enrollment-create";
+        }
     }
 
     @PostMapping("/delete/{id}")
